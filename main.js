@@ -937,18 +937,60 @@ class SwipeListView extends TextFileView {
 
     getMobileNavbarOverlap(rootRect) {
         if (!document.body.classList.contains("is-mobile")) return 0;
-        const navbar = document.querySelector(".mobile-navbar");
-        if (!navbar) return 0;
-        const style = window.getComputedStyle(navbar);
-        if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity) < 0.1) {
-            return 0;
+        const winH = window.innerHeight || 0;
+        if (winH <= 0) return 0;
+
+        let highestTop = Infinity;
+        const checkEl = (el) => {
+            if (!el || (this.contentEl && this.contentEl.contains(el))) return;
+            const style = window.getComputedStyle(el);
+            if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity) < 0.1) {
+                return;
+            }
+            const rect = el.getBoundingClientRect();
+            if (rect.height < 24 || rect.height > 150 || rect.width < 24) return;
+            if (rect.top < winH * 0.70 || rect.top >= rootRect.bottom - 2) return;
+            if (rect.bottom > winH + 6) return;
+            if (rect.top < highestTop) highestTop = rect.top;
+        };
+
+        const selectors = [
+            ".mobile-navbar",
+            ".mobile-navbar > *",
+            ".mobile-navbar .clickable-icon",
+            ".mobile-navbar button",
+            ".mobile-navbar-action",
+            ".mobile-navbar-actions",
+            ".mobile-toolbar",
+            ".mobile-quick-switcher-button",
+            ".workspace > .clickable-icon",
+            ".app-container > .clickable-icon",
+            "button.mobile-navbar-action"
+        ];
+        const seen = new Set();
+        for (const sel of selectors) {
+            const nodes = document.querySelectorAll(sel);
+            for (const el of nodes) {
+                if (seen.has(el)) continue;
+                seen.add(el);
+                checkEl(el);
+            }
         }
-        const navRect = navbar.getBoundingClientRect();
-        if (navRect.height <= 0 || navRect.width <= 0) return 0;
-        if (navRect.top >= rootRect.bottom - 2) return 0;
-        const overlap = Math.round(rootRect.bottom - navRect.top);
-        const bottomGap = Math.max(10, Math.round(window.innerHeight - navRect.bottom));
-        return overlap > 0 ? overlap + bottomGap : 0;
+
+        // Also catch any fixed/absolute floating Obsidian mobile controls (e.g., floating '+' FAB or pill)
+        const floatingNodes = document.querySelectorAll(".app-container button, .app-container .clickable-icon, body > div > button");
+        for (const el of floatingNodes) {
+            if (seen.has(el) || (this.contentEl && this.contentEl.contains(el))) continue;
+            const style = window.getComputedStyle(el);
+            if (style.position === "fixed" || style.position === "absolute") {
+                seen.add(el);
+                checkEl(el);
+            }
+        }
+
+        if (!Number.isFinite(highestTop)) return 0;
+        const overlap = Math.round(rootRect.bottom - highestTop);
+        return overlap > 0 ? overlap + 16 : 0;
     }
 
     updateKeyboardOffset() {
@@ -966,8 +1008,9 @@ class SwipeListView extends TextFileView {
 
         this.contentEl.toggleClass("sl-kb-open", isKbOpen);
 
+        const isMobile = document.body.classList.contains("is-mobile");
         const navOffset = isKbOpen ? 0 : this.getMobileNavbarOverlap(rootRect);
-        const mobileFallback = (!isKbOpen && document.body.classList.contains("is-mobile")) ? 78 : 14;
+        const mobileFallback = (!isKbOpen && isMobile) ? 116 : 14;
         const offsetPx = isKbOpen ? (kbOverlap + 10) : Math.max(navOffset, mobileFallback);
         this.contentEl.style.setProperty("--sl-kb-offset", `${offsetPx}px`);
     }
