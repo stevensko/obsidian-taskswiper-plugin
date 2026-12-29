@@ -1,9 +1,9 @@
 {
   "id": "obsidian-taskswiper-plugin",
   "name": "Task Swiper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.4.0",
-  "description": "Turn any Markdown note into a black-on-black Task Swiper list. Features squircle/star toggles, parent-to-child threaded subtext & subtasks, two-level in-list expansion, directional rollout completed tasks, GitHub-bordered menus, full-color swipe & undo actions, hold-to-reorder, and a floating chat-style composer — backed purely by Markdown.",
+  "description": "Obsidian Task Swiper view for Markdown lists exported from Task Swiper / Google Tasks. Supports schedules, dynamic blue-purple-red expirations, relative timestamps, starred items, threaded subtext & subtasks, completed rollout, 5 sort modes, and chat-style composer — backed purely by Markdown.",
   "author": "stevensko",
   "isDesktopOnly": false
 }
