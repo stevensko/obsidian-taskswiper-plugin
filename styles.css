@@ -1,142 +1,304 @@
 /* ==========================================================================
-   Obsidian Swipe List v2.62.0 — Pure Neutral Dark Gray (#181818) & Light
+   Obsidian Task Swiper Plugin v1.0.0
+   Antigravity Obsidian Black-on-Black Palette (#070708 / #111115 / #222227)
+   Strictly scoped to .sl-* classes so Obsidian's native UI remains untouched.
    ========================================================================== */
 
-.sl-view-root {
-    --sl-bg: #FAF9F8;
-    --sl-surface: #FFFFFF;
-    --sl-surface-hover: #F3F2F1;
-    --sl-surface-expanded: #FFFFFF;
-    --sl-border: #E5E5E5;
-    --sl-text: #201F1E;
-    --sl-text-muted: #605E5C;
-    --sl-accent: #333333;
-    --sl-accent-soft: rgba(0, 0, 0, 0.08);
-    --sl-danger: #D13438;
-    --sl-move: #2564CF;
-    --sl-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+.sl-view-root,
+.sl-move-modal,
+.sl-new-list-modal,
+.sl-settings-root {
+    --sl-bg: #070708;
+    --sl-surface: #070708;
+    --sl-surface-elevated: #111115;
+    --sl-surface-selected: #222227;
+    --sl-surface-hover: #18181D;
+    --sl-border: #242427;
+    --sl-divider-expanded: #34343A;
+    --sl-text: #E7E9EA;
+    --sl-text-muted: #71767B;
+    --sl-accent: #E7E9EA;
+    --sl-complete-blue: #1D9BF0;
+    --sl-delete-red: #F4212E;
+    --sl-move-gray: #242427;
+    --sl-scrim: rgba(7, 7, 8, 0.78);
+    --sl-menu-bg: rgba(17, 17, 21, 0.88);
+    --sl-card-expanded-bg: rgba(7, 7, 8, 0.94);
+    --sl-composer-bg: rgba(17, 17, 21, 0.88);
+    --sl-btn-dark: rgba(7, 7, 8, 0.76);
+}
 
+.theme-light .sl-view-root,
+.theme-light .sl-move-modal,
+.theme-light .sl-new-list-modal,
+.theme-light .sl-settings-root {
+    --sl-bg: #FAFAFA;
+    --sl-surface: #FFFFFF;
+    --sl-surface-elevated: #F4F4F5;
+    --sl-surface-selected: #E8E8EC;
+    --sl-surface-hover: #F0F0F3;
+    --sl-border: #E2E2E6;
+    --sl-divider-expanded: #C8C8D0;
+    --sl-text: #141416;
+    --sl-text-muted: #686C72;
+    --sl-accent: #141416;
+    --sl-complete-blue: #1D9BF0;
+    --sl-delete-red: #E02430;
+    --sl-move-gray: #D6D6DC;
+    --sl-scrim: rgba(250, 250, 250, 0.76);
+    --sl-menu-bg: rgba(244, 244, 245, 0.94);
+    --sl-card-expanded-bg: rgba(255, 255, 255, 0.96);
+    --sl-composer-bg: rgba(244, 244, 245, 0.94);
+    --sl-btn-dark: rgba(255, 255, 255, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   Root Container
+   -------------------------------------------------------------------------- */
+
+.sl-view-root {
     display: flex;
     flex-direction: column;
     height: 100%;
     padding: 0 !important;
-    background-color: var(--sl-bg);
+    background-color: var(--sl-bg) !important;
     color: var(--sl-text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    overflow: hidden !important;
     position: relative;
 }
 
-.theme-dark .sl-view-root,
-.theme-dark .sl-move-modal {
-    --sl-bg: #181818;
-    --sl-surface: #202020;
-    --sl-surface-hover: #262626;
-    --sl-surface-expanded: #242424;
-    --sl-border: #2F2F2F;
-    --sl-text: #EBEBEB;
-    --sl-text-muted: #9A9A9A;
-    --sl-accent: #D8D8D8;
-    --sl-accent-soft: rgba(255, 255, 255, 0.10);
-    --sl-danger: #E04F54;
-    --sl-move: #3B78E7;
-    --sl-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-}
+/* --------------------------------------------------------------------------
+   Compact Pane Header Bar (sits cleanly beneath Obsidian's native view header)
+   -------------------------------------------------------------------------- */
 
-/* Header */
 .sl-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 8px;
+    height: 46px;
+    padding: 0 8px 0 12px;
     background-color: var(--sl-bg);
-    border-bottom: 1px solid var(--sl-border);
+    border-bottom: 0.5px solid var(--sl-border);
     flex-shrink: 0;
+    position: relative;
+    z-index: 12;
 }
 
 .sl-header-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
     flex: 1;
 }
 
-.sl-list-title {
-    margin: 0 !important;
-    font-size: 19px !important;
-    font-weight: 700 !important;
-    color: var(--sl-accent) !important;
-    line-height: 1.2 !important;
+.sl-list-switcher-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+    height: 32px !important;
+    padding: 0 6px 0 2px !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    border: none !important;
+    color: var(--sl-text-muted) !important;
+    font-size: 13px !important;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.sl-list-switcher-btn:hover {
+    color: var(--sl-text) !important;
+    background: var(--sl-surface-hover) !important;
+}
+
+.sl-list-switcher-label {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.sl-list-subtitle {
-    margin-top: 0;
-    font-size: 12.5px;
-    color: var(--sl-text-muted);
-}
-
-.sl-header-right {
-    display: flex;
+.sl-list-switcher-chevron {
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    opacity: 0.65;
     flex-shrink: 0;
 }
 
-.sl-sort-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 26px;
-    padding: 0 8px !important;
-    border-radius: 7px !important;
-    background: var(--sl-surface) !important;
-    border: 1px solid var(--sl-border) !important;
-    color: var(--sl-text-muted) !important;
-    font-size: 11.5px !important;
-    cursor: pointer;
-    box-shadow: none !important;
-}
-
-.sl-sort-btn:hover {
-    color: var(--sl-text) !important;
-    background: var(--sl-surface-hover) !important;
-}
-
-.sl-sort-btn.sl-sort-active {
-    border-color: var(--sl-accent) !important;
-    color: var(--sl-accent) !important;
-    background: var(--sl-accent-soft) !important;
-}
-
-.sl-sort-icon svg {
+.sl-list-switcher-chevron svg {
     width: 14px;
     height: 14px;
 }
 
-/* Scrollable List Area */
+.sl-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.sl-bar-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    border: none !important;
+    color: rgba(231, 233, 234, 0.78) !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+    position: relative;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.theme-light .sl-bar-icon-btn {
+    color: rgba(20, 20, 22, 0.75) !important;
+}
+
+.sl-bar-icon-btn:hover,
+.sl-bar-icon-btn.sl-active {
+    color: var(--sl-text) !important;
+    background: var(--sl-surface-hover) !important;
+}
+
+.sl-bar-icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Completed button filled squircle check matching completed items */
+.sl-completed-squircle-icon {
+    width: 17.5px;
+    height: 17.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.sl-completed-squircle-icon svg {
+    width: 17.5px;
+    height: 17.5px;
+}
+
+/* --------------------------------------------------------------------------
+   Full-Solid-Color Top Undo Toast Banner
+   -------------------------------------------------------------------------- */
+
+.sl-undo-toast {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 52px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--sl-move-gray);
+    color: #FFFFFF;
+    border: 1px solid var(--sl-divider-expanded);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
+    font-size: 13.5px;
+    font-weight: 500;
+    animation: sl-fade-slide-down 0.16s ease-out;
+}
+
+.sl-undo-toast.sl-undo-complete {
+    background: var(--sl-complete-blue);
+    border-color: var(--sl-complete-blue);
+}
+
+.sl-undo-toast.sl-undo-delete {
+    background: var(--sl-delete-red);
+    border-color: var(--sl-delete-red);
+}
+
+.sl-undo-toast.sl-undo-move {
+    background: var(--sl-move-gray);
+    border-color: var(--sl-divider-expanded);
+}
+
+.sl-undo-msg {
+    color: #FFFFFF;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.sl-undo-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    font-size: 13.5px !important;
+    padding: 2px 8px !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+}
+
+.sl-undo-btn:hover {
+    opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   Scrollable Feed Area & Overlay Scrollbar
+   -------------------------------------------------------------------------- */
+
 .sl-scroll-area {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 6px 4px 96px 4px;
+    padding: 0 0 100px 0;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background-color: var(--sl-bg);
+}
+
+.sl-scroll-area::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 
 .is-mobile .sl-scroll-area {
-    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px));
 }
 
 .sl-item-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0;
 }
 
 .sl-item-list.sl-reordering {
     user-select: none;
     -webkit-user-select: none;
+}
+
+/* Desktop centered column preserving feed aesthetics */
+body:not(.is-mobile) .sl-feed-column {
+    max-width: 780px;
+    margin: 0 auto;
+    width: 100%;
+    border-left: 0.5px solid var(--sl-border);
+    border-right: 0.5px solid var(--sl-border);
+    min-height: 100%;
 }
 
 /* Empty State */
@@ -146,34 +308,52 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 60px 24px;
+    padding: 72px 28px;
     color: var(--sl-text-muted);
 }
 
-.sl-empty-icon svg {
-    width: 44px;
-    height: 44px;
-    opacity: 0.45;
-    margin-bottom: 12px;
-}
-
 .sl-empty-title {
-    font-size: 17px;
+    font-size: 16.5px;
     font-weight: 600;
     color: var(--sl-text);
     margin-bottom: 6px;
 }
 
 .sl-empty-desc {
-    font-size: 13px;
+    font-size: 13.5px;
     max-width: 280px;
     line-height: 1.45;
 }
 
-/* Swipe Wrapper & Dragging State */
+/* Overlay Scrollbar */
+.sl-scroll-indicator {
+    position: absolute;
+    right: 2px;
+    top: 52px;
+    width: 3px;
+    pointer-events: none;
+    z-index: 15;
+    opacity: 0;
+    transition: opacity 0.24s ease;
+}
+
+.sl-scroll-indicator.sl-visible {
+    opacity: 1;
+}
+
+.sl-scroll-thumb {
+    width: 100%;
+    border-radius: 999px;
+    background-color: rgba(113, 118, 123, 0.55);
+    will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Black-on-Black Feed Item Cards (Twitter / Task Swiper Style)
+   -------------------------------------------------------------------------- */
+
 .sl-swipe-wrapper {
     position: relative;
-    border-radius: 10px;
     overflow: hidden;
     background-color: var(--sl-bg);
     transition: transform 0.14s ease, box-shadow 0.14s ease;
@@ -181,20 +361,19 @@
 
 .sl-swipe-wrapper.sl-dragging {
     z-index: 30;
-    transform: scale(1.025);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    transform: scale(1.015);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
 }
 
 .sl-swipe-wrapper.sl-dragging .sl-item-card {
-    border-color: var(--sl-text-muted);
-    box-shadow: inset 0 0 0 1px var(--sl-text-muted), var(--sl-shadow);
-    background-color: var(--sl-surface-hover);
+    background-color: var(--sl-surface-selected);
+    border-top-color: var(--sl-divider-expanded);
 }
 
+/* Swipe Backdrops */
 .sl-swipe-bg {
     position: absolute;
-    inset: 1px;
-    border-radius: 9px;
+    inset: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -204,15 +383,20 @@
     color: #FFFFFF;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.1s linear;
+    transition: opacity 0.08s linear;
 }
 
-.sl-swipe-bg-move {
-    background-color: var(--sl-move);
+.sl-swipe-bg-complete {
+    background-color: var(--sl-complete-blue);
 }
 
 .sl-swipe-bg-delete {
-    background-color: var(--sl-danger);
+    background-color: var(--sl-delete-red);
+}
+
+.sl-swipe-bg-move,
+.sl-swipe-bg-details {
+    background-color: var(--sl-move-gray);
 }
 
 .sl-swipe-bg-none {
@@ -227,59 +411,88 @@
     justify-content: flex-end;
 }
 
+.sl-swipe-bg-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
 .sl-swipe-bg-icon svg {
-    width: 18px;
-    height: 18px;
-    transition: transform 0.15s ease;
+    width: 19px;
+    height: 19px;
+    transition: transform 0.14s ease;
 }
 
 .sl-swipe-wrapper.sl-swipe-armed .sl-swipe-bg-icon svg {
-    transform: scale(1.22);
+    transform: scale(1.18);
 }
 
-/* Item Card */
+/* Card Surface */
 .sl-item-card {
     position: relative;
     z-index: 2;
     background-color: var(--sl-surface);
-    border: 1px solid var(--sl-border);
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: var(--sl-shadow);
+    border-top: 0.5px solid var(--sl-border);
     touch-action: pan-y;
     will-change: transform;
+    transition: background-color 0.13s ease, border-color 0.13s ease;
 }
 
 .sl-item-card.sl-expanded,
-.sl-item-card.sl-editing {
-    background-color: var(--sl-surface-expanded);
-    border-color: var(--sl-border);
+.sl-item-card.sl-selected,
+.sl-item-card.sl-quick-open {
+    border-top: 0.85px solid var(--sl-divider-expanded);
 }
 
-.sl-item-card.sl-selected {
-    border-color: var(--sl-text-muted);
-    box-shadow: inset 0 0 0 1px var(--sl-text-muted), var(--sl-shadow);
-    background-color: var(--sl-surface-hover);
+.sl-item-card.sl-expanded {
+    border-bottom: 0.85px solid var(--sl-divider-expanded);
 }
 
+.sl-list-bottom-divider {
+    height: 0;
+    border-top: 0.5px solid var(--sl-border);
+    width: 100%;
+}
+
+/* Collapsed Level-0 Main Row */
 .sl-item-main-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    min-height: 62px;
+    gap: 8px;
+    padding: 11px 10px 11px 12px;
+    min-height: 54px;
+}
+
+.sl-item-main-row.sl-has-preview {
+    padding-bottom: 4px;
+}
+
+/* Expanded Header: Row 1 right-aligned 3-horizontal-squares switcher, Row 2 squircle + title */
+.sl-expanded-top-strip {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 4px 10px 0 12px;
+}
+
+.sl-expanded-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 8px 12px;
 }
 
 .sl-item-body {
     flex: 1;
     min-width: 0;
     cursor: pointer;
-    padding: 0;
+    padding: 2px 4px 2px 0;
 }
 
 .sl-item-title {
-    font-size: 18px;
-    line-height: 1.25;
+    font-size: 16.5px;
+    line-height: 1.35;
+    font-weight: 400;
     color: var(--sl-text);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -289,459 +502,1062 @@
     word-break: break-word;
 }
 
-.sl-item-card.sl-selected .sl-item-title {
-    display: block;
-    -webkit-line-clamp: unset;
-    overflow: visible;
+.sl-item-card.sl-is-completed:not(.sl-selected):not(.sl-expanded) .sl-item-title {
+    color: rgba(231, 233, 234, 0.52);
+    text-decoration: line-through;
 }
 
-/* Inline Mainline Editor (squared outline box expands outward so text stays put) */
+.theme-light .sl-item-card.sl-is-completed:not(.sl-selected):not(.sl-expanded) .sl-item-title {
+    color: rgba(20, 20, 22, 0.45);
+}
+
+/* Inline Borderless Main Title Editor (preserves indentation cleanly) */
 .sl-inline-edit-input {
     display: block;
-    width: calc(100% + 14px) !important;
+    width: 100% !important;
     box-sizing: border-box;
     resize: none;
     overflow: hidden;
-    background: var(--sl-surface) !important;
-    border: 1px solid var(--sl-border) !important;
-    border-radius: 8px !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
-    padding: 5px 6px !important;
-    margin: -6px -7px !important;
+    padding: 0 !important;
+    margin: 0 !important;
     font-family: inherit !important;
-    font-size: 18px !important;
-    line-height: 1.25 !important;
+    font-size: 17px !important;
+    line-height: 1.38 !important;
+    font-weight: 400 !important;
     color: var(--sl-text) !important;
     outline: none !important;
 }
 
 .sl-inline-edit-input:focus {
-    border-color: var(--background-modifier-border-focus, var(--interactive-accent)) !important;
-    box-shadow: inset 0 0 0 1.5px var(--background-modifier-border-focus, var(--interactive-accent)) !important;
     outline: none !important;
+    box-shadow: none !important;
 }
 
+/* Inline Metadata Strip (subtask count pill) */
 .sl-item-meta {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-top: 5px;
 }
 
-.sl-meta-badge {
+.sl-meta-pill {
     display: inline-flex;
     align-items: center;
-    font-size: 14px;
-    line-height: 1.3;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.2;
     color: var(--sl-text-muted);
-    background-color: rgba(0, 0, 0, 0.14);
-    padding: 2px 7px;
-    border-radius: 6px;
-    max-width: 100%;
-    overflow: hidden;
 }
 
-.theme-light .sl-meta-badge {
-    background-color: #F0EFEE;
+.sl-meta-pill svg {
+    width: 13px;
+    height: 13px;
 }
 
-.sl-note-preview {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Left Star & Right Expand Icons */
-.sl-item-right {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-}
-
-.sl-icon-btn {
-    width: 32px !important;
-    height: 32px !important;
+/* Left Squircle / Star / Completed-Check Button */
+.sl-squircle-btn {
+    width: 34px !important;
+    height: 34px !important;
     padding: 0 !important;
-    border-radius: 6px !important;
+    border-radius: 9px !important;
     background: transparent !important;
     border: none !important;
-    color: var(--sl-text-muted) !important;
-    display: flex !important;
+    color: rgba(113, 118, 123, 0.88) !important;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     box-shadow: none !important;
     flex-shrink: 0;
+    transition: transform 0.12s ease, color 0.14s ease;
 }
 
-.sl-icon-btn:hover {
-    background: var(--sl-surface-hover) !important;
-    color: var(--sl-text) !important;
+.sl-squircle-btn:active {
+    transform: scale(0.9);
 }
 
-.sl-icon-btn svg {
-    width: 16px;
-    height: 16px;
-}
-
-.sl-star-btn.sl-starred {
+.sl-squircle-btn.sl-starred {
     color: var(--sl-accent) !important;
 }
 
-.sl-star-btn.sl-starred svg {
-    fill: var(--sl-accent);
+.sl-squircle-btn.sl-completed-check {
+    color: rgba(113, 118, 123, 0.60) !important;
 }
 
-.sl-expand-btn.sl-has-note {
-    color: var(--sl-text) !important;
-}
-
-/* Collapsible Notes Drawer */
-.sl-details-drawer {
-    border-top: 1px solid var(--sl-border);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background-color: rgba(0, 0, 0, 0.08);
-}
-
-.theme-light .sl-details-drawer {
-    background-color: #FAFAFA;
-}
-
-.sl-note-textarea {
-    width: 100%;
-    min-height: 44px;
-    resize: none;
-    overflow: hidden;
-    background: var(--sl-surface) !important;
-    border: 1px solid var(--sl-border) !important;
-    border-radius: 8px !important;
-    box-shadow: none !important;
-    outline: none !important;
-    padding: 8px 10px !important;
-    font-size: 16.5px !important;
-    color: var(--sl-text) !important;
-    line-height: 1.45;
-}
-
-.sl-note-textarea:focus {
-    min-height: 138px;
-    border-color: var(--background-modifier-border-focus, var(--interactive-accent)) !important;
-    box-shadow: inset 0 0 0 1.5px var(--background-modifier-border-focus, var(--interactive-accent)) !important;
-    outline: none !important;
-}
-
-.sl-detail-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-top: 0;
-}
-
-.sl-detail-action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px !important;
-    border-radius: 6px !important;
-    font-size: 14.5px !important;
-    font-weight: 500;
-    border: 1px solid var(--sl-border) !important;
-    background: var(--sl-surface) !important;
-    box-shadow: none !important;
-    cursor: pointer;
-}
-
-.sl-detail-action-btn svg {
-    width: 14px;
-    height: 14px;
-}
-
-.sl-btn-move {
-    color: var(--sl-accent) !important;
-}
-
-.sl-btn-delete {
-    color: var(--sl-text-muted) !important;
-}
-
-/* --------------------------------------------------------------------------
-   Floating Circular + FAB & Expandable Bottom Add Bar
-   -------------------------------------------------------------------------- */
-
-.sl-add-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: 14;
-    background: rgba(0, 0, 0, 0.35);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease;
-}
-
-.sl-add-backdrop.sl-visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.sl-fab-btn {
-    position: absolute !important;
-    right: 26px;
-    bottom: 16px;
-    z-index: 16;
-    width: 54px !important;
-    height: 54px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    background-color: var(--sl-accent) !important;
-    color: #181818 !important;
-    border: none !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s ease;
-}
-
-.theme-light .sl-fab-btn {
-    color: #FFFFFF !important;
-}
-
-.sl-fab-btn:active {
-    transform: scale(0.93);
-}
-
-.sl-fab-btn.sl-hidden {
-    transform: scale(0.4);
-    opacity: 0;
-    pointer-events: none;
-}
-
-.sl-fab-btn svg {
-    width: 26px;
-    height: 26px;
-    stroke-width: 2.5px;
-}
-
-/* Slightly lower & slightly further left on Mobile */
-.is-mobile .sl-fab-btn {
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    right: 28px;
-}
-
-/* Expandable Add Bar: floating input pill above keyboard or mobile navbar */
-.sl-add-bar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: var(--sl-kb-offset, 132px);
-    z-index: 18;
-    overflow: visible;
-    padding: 4px 10px 0px 10px;
-    background: transparent;
-    border-top: none;
-    box-shadow: none;
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), bottom 0.14s ease, top 0.14s ease;
-}
-
-.sl-add-bar.sl-kb-docked {
-    padding-bottom: 0px !important;
-    padding-top: 2px;
-}
-
-.sl-add-bar.sl-dock-top {
-    bottom: auto;
-    top: var(--sl-top-offset, 44px);
-    padding-bottom: 4px;
-}
-
-.sl-add-bar.sl-dragging-bar {
-    z-index: 26;
-}
-
-.sl-add-drag-handle {
-    width: 26px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--sl-text-muted);
-    cursor: grab;
-    touch-action: none;
-    flex-shrink: 0;
-    border-radius: 6px;
-}
-
-.sl-add-drag-handle:active {
-    cursor: grabbing;
-    color: var(--sl-text);
-    background: var(--sl-surface-hover);
-}
-
-.sl-add-drag-handle svg {
-    width: 16px;
-    height: 16px;
-}
-
-.sl-add-bar.sl-above-navbar {
-    padding-bottom: 0px;
-}
-
-.sl-add-input-row {
-    display: flex;
-    align-items: center;
-    overflow: visible;
-    gap: 6px;
-    background: var(--sl-surface);
-    border: 1px solid var(--sl-accent);
-    border-radius: 12px;
-    padding: 6px 8px 6px 12px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-}
-
-.sl-add-close-btn {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 8px !important;
-    background: transparent !important;
-    border: none !important;
-    color: var(--sl-text-muted) !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    box-shadow: none !important;
-    cursor: pointer;
-}
-
-.sl-add-close-btn svg {
+.sl-squircle-btn svg {
     width: 17px;
     height: 17px;
 }
 
-.sl-add-input {
-    flex: 1;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    font-size: 18px !important;
-    color: var(--sl-text) !important;
-    padding: 6px 2px !important;
+.sl-squircle-btn.sl-starred svg {
+    width: 22px;
+    height: 22px;
 }
 
-.sl-add-meta-btn {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 8px !important;
-    background: transparent !important;
-    border: none !important;
-    color: var(--sl-text-muted) !important;
-    display: flex !important;
+/* Right Header Controls (lock indicator + subtle gray vertical-arrows expand) */
+.sl-item-right {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: none !important;
+    gap: 2px;
+    flex-shrink: 0;
 }
 
-.sl-add-meta-btn.sl-active {
-    color: var(--sl-accent) !important;
-}
-
-.sl-add-meta-btn.sl-active svg {
-    fill: var(--sl-accent);
-}
-
-.sl-add-submit-btn {
-    position: relative;
-    z-index: 2;
+.sl-card-icon-btn {
     width: 34px !important;
     height: 34px !important;
     padding: 0 !important;
     border-radius: 50% !important;
-    background: var(--sl-accent) !important;
-    color: #181818 !important;
+    background: transparent !important;
     border: none !important;
-    display: flex !important;
+    color: var(--sl-text-muted) !important;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.sl-card-icon-btn:hover {
+    color: var(--sl-text) !important;
+    background: var(--sl-surface-hover) !important;
+}
+
+.sl-card-icon-btn.sl-active {
+    color: var(--sl-text) !important;
+}
+
+.sl-card-icon-btn.sl-danger {
+    color: rgba(244, 33, 46, 0.90) !important;
+}
+
+.sl-card-icon-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.sl-card-icon-btn.sl-expand-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   YouTube-Comment-Style Parent-to-Child Thread Connectors
+   -------------------------------------------------------------------------- */
+
+.sl-thread-row {
+    position: relative;
+    padding-left: 52px;
+    padding-right: 16px;
+}
+
+/* Continuous vertical spine for non-last siblings */
+.sl-thread-row::before {
+    content: "";
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 1.25px;
+    background-color: var(--sl-border);
+    pointer-events: none;
+}
+
+.sl-thread-row.sl-thread-last::before {
+    display: none;
+}
+
+/* Rounded 90-degree curved elbow */
+.sl-thread-row::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    border-left: 1.25px solid var(--sl-border);
+    border-bottom: 1.25px solid var(--sl-border);
+    border-bottom-left-radius: 10px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+/* Collapsed Subtext Preview */
+.sl-note-preview-row {
+    padding-top: 2px;
+    padding-bottom: 10px;
+    cursor: pointer;
+}
+
+.sl-note-preview-text {
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--sl-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sl-item-card.sl-is-completed:not(.sl-selected) .sl-note-preview-text {
+    opacity: 0.58;
+    text-decoration: line-through;
+}
+
+/* --------------------------------------------------------------------------
+   Expanded Level-1 Card Body (Threaded Subtext, Subtasks & Tweet Action Bar)
+   -------------------------------------------------------------------------- */
+
+.sl-details-drawer {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 6px;
+}
+
+.sl-subtext-thread {
+    padding-top: 2px;
+    padding-bottom: 8px;
+}
+
+.sl-note-textarea {
+    width: 100% !important;
+    min-height: 26px;
+    resize: none;
+    overflow: hidden;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    padding: 4px 0 !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 14.5px !important;
+    color: rgba(231, 233, 234, 0.88) !important;
+    line-height: 1.45 !important;
+    box-sizing: border-box;
+}
+
+.theme-light .sl-note-textarea {
+    color: rgba(20, 20, 22, 0.88) !important;
+}
+
+.sl-note-textarea:focus {
+    padding: 8px 0 !important;
+    outline: none !important;
     box-shadow: none !important;
 }
 
-.sl-add-submit-btn::before {
+.sl-note-textarea::placeholder {
+    color: var(--sl-text-muted);
+    opacity: 0.72;
+}
+
+/* Subtasks List (deeper indented than subtext, parent-to-child threaded) */
+.sl-subtasks-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.sl-subtask-thread {
+    padding-left: 60px;
+    padding-right: 12px;
+}
+
+.sl-subtask-thread::after {
+    width: 24px;
+    height: 18px;
+}
+
+.sl-subtask-swipe-wrap {
+    position: relative;
+    overflow: hidden;
+}
+
+.sl-subtask-swipe-bg {
+    position: absolute;
+    inset: 2px 0;
+    border-radius: 6px;
+    background: var(--sl-delete-red);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: #FFFFFF;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sl-subtask-swipe-bg.sl-right {
+    justify-content: flex-end;
+}
+
+.sl-subtask-swipe-bg.sl-left {
+    justify-content: flex-start;
+}
+
+.sl-subtask-swipe-bg svg {
+    width: 16px;
+    height: 16px;
+}
+
+.sl-subtask-inner {
+    position: relative;
+    z-index: 2;
+    background: var(--sl-surface);
+    will-change: transform;
+}
+
+.sl-subtask-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.sl-subtask-check-btn {
+    width: 26px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    border: none !important;
+    color: rgba(113, 118, 123, 0.85) !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+}
+
+.sl-subtask-check-btn svg {
+    width: 15.5px;
+    height: 15.5px;
+}
+
+.sl-subtask-check-btn.sl-done {
+    color: rgba(113, 118, 123, 0.55) !important;
+}
+
+.sl-subtask-title-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 14.5px !important;
+    line-height: 1.35 !important;
+    color: var(--sl-text) !important;
+    outline: none !important;
+}
+
+.sl-subtask-title-input.sl-done:not(:focus) {
+    color: rgba(231, 233, 234, 0.42) !important;
+    text-decoration: line-through;
+}
+
+.theme-light .sl-subtask-title-input.sl-done:not(:focus) {
+    color: rgba(20, 20, 22, 0.40) !important;
+}
+
+.sl-subtask-del-btn {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    border: none !important;
+    color: rgba(113, 118, 123, 0.65) !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+}
+
+.sl-subtask-del-btn:hover {
+    color: var(--sl-delete-red) !important;
+}
+
+.sl-subtask-del-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Subtask's own child-threaded subtext */
+.sl-subtask-notes-wrap {
+    position: relative;
+    padding: 0 8px 6px 28px;
+}
+
+.sl-subtask-notes-wrap::after {
     content: "";
     position: absolute;
-    top: -68px;
-    bottom: -16px;
-    left: -6px;
-    right: -18px;
+    left: 12px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-left: 1.25px solid var(--sl-border);
+    border-bottom: 1.25px solid var(--sl-border);
+    border-bottom-left-radius: 8px;
+    box-sizing: border-box;
+    pointer-events: none;
 }
 
-.theme-light .sl-add-submit-btn {
-    color: #FFFFFF !important;
+.sl-subtask-notes-input {
+    width: 100% !important;
+    min-height: 20px;
+    resize: none;
+    overflow: hidden;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    color: rgba(113, 118, 123, 0.92) !important;
+    outline: none !important;
+    box-sizing: border-box;
 }
 
-.sl-add-submit-btn svg {
+.sl-subtask-notes-input.sl-done:not(:focus) {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+.sl-subtask-notes-input::placeholder {
+    color: var(--sl-text-muted);
+    opacity: 0.58;
+}
+
+/* Add Subtask Row with circular dark-bordered '+' button */
+.sl-add-subtask-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+}
+
+.sl-mini-squircle {
+    width: 14px;
+    height: 14px;
+    color: rgba(113, 118, 123, 0.65);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sl-mini-squircle svg {
+    width: 14px;
+    height: 14px;
+}
+
+.sl-add-subtask-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 0 !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    color: var(--sl-text) !important;
+    outline: none !important;
+}
+
+.sl-add-subtask-input::placeholder {
+    color: var(--sl-text-muted);
+    opacity: 0.72;
+}
+
+.sl-circle-plus-btn {
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: var(--sl-btn-dark) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: var(--sl-text-muted) !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sl-circle-plus-btn.sl-ready {
+    background: var(--sl-surface-selected) !important;
+    border-color: rgba(231, 233, 234, 0.45) !important;
+    color: var(--sl-text) !important;
+}
+
+.sl-circle-plus-btn svg {
     width: 17px;
     height: 17px;
 }
 
-/* Undo Snackbar Toast (full-width at top, right under sorting header) */
-.sl-undo-toast {
-    position: absolute;
-    left: 4px;
-    right: 4px;
-    top: 43px;
-    z-index: 25;
+/* Evenly-spaced Tweet-style Bottom Action Row on Expanded Cards & Hold-Quick-Actions */
+.sl-card-action-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 10px;
-    background: #2C2C2C;
-    color: #FFFFFF;
-    border: 1px solid #3D3D3D;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    font-size: 13.5px;
+    padding: 6px 24px 4px 24px;
 }
 
-.sl-undo-msg {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.sl-quick-actions-strip {
+    border-bottom: 0.85px solid var(--sl-divider-expanded);
+    padding: 2px 24px 8px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.sl-undo-btn {
+/* --------------------------------------------------------------------------
+   Bottom Collapsible Completed (N) Section in Main List
+   -------------------------------------------------------------------------- */
+
+.sl-completed-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 13px 16px;
     background: transparent !important;
     border: none !important;
-    color: #E5E5E5 !important;
-    font-weight: 700 !important;
-    font-size: 13.5px !important;
-    padding: 2px 6px !important;
+    border-top: 0.85px solid var(--sl-divider-expanded) !important;
+    color: var(--sl-text-muted) !important;
+    font-size: 14px !important;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: none !important;
+    text-align: left;
+}
+
+.sl-completed-section-header:hover {
+    color: var(--sl-text) !important;
+}
+
+.sl-completed-section-header svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   Level-2 Full-Expanded Centered Overlay (Unscrollable Focus Card)
+   -------------------------------------------------------------------------- */
+
+.sl-level2-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 36;
+    background: var(--sl-scrim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: sl-fade-in 0.15s ease-out;
+}
+
+.sl-level2-card {
+    width: 100%;
+    max-width: 780px;
+    max-height: 86%;
+    overflow-y: auto;
+    background: var(--sl-card-expanded-bg);
+    border-top: 0.85px solid var(--sl-divider-expanded);
+    border-bottom: 0.85px solid var(--sl-divider-expanded);
+    padding-bottom: 10px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+}
+
+.sl-level2-card .sl-expanded-top-strip {
+    padding: 10px 14px 0 20px;
+}
+
+.sl-level2-card .sl-expanded-title-row {
+    padding: 2px 22px 12px 20px;
+}
+
+.sl-level2-card .sl-inline-edit-input {
+    font-size: 22px !important;
+    line-height: 1.32 !important;
+    font-weight: 500 !important;
+}
+
+.sl-level2-card .sl-note-textarea {
+    font-size: 16px !important;
+    min-height: 54px;
+}
+
+.sl-level2-card .sl-subtask-title-input {
+    font-size: 16px !important;
+}
+
+.sl-level2-card .sl-card-action-bar {
+    padding: 14px 28px 6px 28px;
+}
+
+.sl-level2-card .sl-card-icon-btn {
+    width: 42px !important;
+    height: 42px !important;
+}
+
+.sl-level2-card .sl-card-icon-btn svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* --------------------------------------------------------------------------
+   GitHub-Style Double-Bordered Translucent Dropdown Menus (Sort / Lists / More)
+   -------------------------------------------------------------------------- */
+
+.sl-panel-scrim {
+    position: absolute;
+    inset: 46px 0 0 0;
+    z-index: 24;
+    background: rgba(0, 0, 0, 0.65);
+    animation: sl-fade-in 0.14s ease-out;
+}
+
+.sl-dropdown-panel {
+    position: absolute;
+    top: 46px;
+    left: 10px;
+    right: 10px;
+    z-index: 26;
+    max-width: 520px;
+    margin: 8px auto 0 auto;
+    padding: 10px;
+    border-radius: 6px;
+    background: var(--sl-menu-bg);
+    border: 1px solid var(--sl-divider-expanded);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    animation: sl-roll-down 0.18s cubic-bezier(0.2, 0.85, 0.25, 1);
+    transform-origin: top center;
+}
+
+.sl-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 10px 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--sl-text);
+}
+
+.sl-dropdown-inner {
+    border-radius: 6px;
+    border: 1px solid rgba(52, 52, 58, 0.88);
+    overflow: hidden;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.sl-dropdown-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    background: transparent !important;
+    border: none !important;
+    border-top: 1px solid rgba(52, 52, 58, 0.85) !important;
+    color: var(--sl-text) !important;
+    font-size: 15px !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    text-align: left;
+    transition: background-color 0.12s ease;
+}
+
+.sl-dropdown-option:first-child {
+    border-top: none !important;
+}
+
+.sl-dropdown-option:hover {
+    background: var(--sl-surface-hover) !important;
+}
+
+.sl-dropdown-option.sl-selected {
+    background: var(--sl-surface-selected) !important;
+    font-weight: 500;
+}
+
+.sl-dropdown-opt-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.sl-dropdown-opt-left svg {
+    width: 17px;
+    height: 17px;
+    color: var(--sl-text-muted);
+    flex-shrink: 0;
+}
+
+.sl-dropdown-opt-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sl-dropdown-opt-sub {
+    font-size: 12px;
+    color: var(--sl-text-muted);
+}
+
+/* Per-sort Starred-on-top toggle pill inside Sort menu */
+.sl-sort-star-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    background: var(--sl-btn-dark) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: var(--sl-text-muted) !important;
+    font-size: 11.5px !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+}
+
+.sl-sort-star-toggle.sl-on {
+    background: var(--sl-surface-selected) !important;
+    color: var(--sl-text) !important;
+    border-color: rgba(231, 233, 234, 0.35) !important;
+}
+
+.sl-sort-star-toggle svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   Edge-to-Edge Rollout Completed Tasks Panel (No Left/Right Borders!)
+   -------------------------------------------------------------------------- */
+
+.sl-completed-rollout {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    z-index: 28;
+    display: flex;
+    flex-direction: column;
+    background: var(--sl-card-expanded-bg);
+    border-top: 0.85px solid var(--sl-divider-expanded);
+    border-bottom: 0.85px solid var(--sl-divider-expanded);
+    border-left: none;
+    border-right: none;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7);
+    animation: sl-roll-down 0.2s cubic-bezier(0.2, 0.85, 0.25, 1);
+    transform-origin: top center;
+}
+
+.sl-completed-rollout-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    padding: 0 10px;
+    background: rgba(7, 7, 8, 0.96);
+    border-bottom: 0.85px solid var(--sl-divider-expanded);
+    flex-shrink: 0;
+}
+
+.theme-light .sl-completed-rollout-header {
+    background: rgba(255, 255, 255, 0.96);
+}
+
+.sl-completed-rollout-title {
+    flex: 1;
+    text-align: center;
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--sl-text);
+}
+
+.sl-completed-rollout-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 16px;
+    scrollbar-width: none;
+}
+
+.sl-completed-rollout-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Floating Idle "Add an item..." Pill & Chat-Box Style Composer
+   -------------------------------------------------------------------------- */
+
+.sl-idle-add-wrap {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: var(--sl-kb-offset, 14px);
+    z-index: 18;
+    max-width: 752px;
+    margin: 0 auto;
+    transition: bottom 0.14s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+
+.sl-view-root.sl-kb-open .sl-idle-add-wrap,
+.sl-view-root.sl-input-focused .sl-idle-add-wrap,
+.sl-view-root.sl-composer-open .sl-idle-add-wrap,
+.sl-view-root.sl-panel-open .sl-idle-add-wrap {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(10px);
+}
+
+.sl-idle-add-pill {
+    width: 100% !important;
+    height: 48px !important;
+    padding: 0 16px !important;
+    border-radius: 28px !important;
+    background: var(--sl-composer-bg) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: var(--sl-text-muted) !important;
+    display: flex !important;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 15.5px !important;
+    text-align: left;
+}
+
+.sl-idle-add-pill:hover {
+    border-color: rgba(231, 233, 234, 0.35) !important;
+    color: var(--sl-text) !important;
+}
+
+.sl-idle-add-pill svg {
+    width: 20px;
+    height: 20px;
+    color: rgba(231, 233, 234, 0.88);
+    flex-shrink: 0;
+}
+
+.theme-light .sl-idle-add-pill svg {
+    color: var(--sl-text);
+}
+
+/* Composer Backdrop & Floating Chat-Style Box */
+.sl-composer-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.56);
+    animation: sl-fade-in 0.14s ease-out;
+}
+
+.sl-composer-wrap {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: var(--sl-kb-offset, 12px);
+    z-index: 32;
+    max-width: 760px;
+    margin: 0 auto;
+    animation: sl-slide-up 0.16s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.sl-composer-card {
+    display: flex;
+    align-items: center;
+    background: var(--sl-composer-bg);
+    border: 1px solid var(--sl-divider-expanded);
+    border-radius: 24px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+}
+
+.sl-composer-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sl-composer-title-wrap {
+    padding: 13px 6px 7px 18px;
+}
+
+.sl-composer-input {
+    width: 100% !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    font-size: 16.5px !important;
+    line-height: 1.4 !important;
+    color: var(--sl-text) !important;
+    outline: none !important;
+}
+
+.sl-composer-input::placeholder {
+    color: var(--sl-text-muted);
+}
+
+.sl-composer-subtext-wrap {
+    border-top: 0.8px solid rgba(52, 52, 58, 0.75);
+    margin-left: 18px;
+    margin-right: 6px;
+    padding: 9px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.sl-composer-subtext-input {
+    flex: 1;
+    min-height: 32px;
+    resize: none;
+    overflow: hidden;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    font-family: inherit !important;
+    font-size: 14.5px !important;
+    line-height: 1.4 !important;
+    color: rgba(231, 233, 234, 0.90) !important;
+    outline: none !important;
+}
+
+.theme-light .sl-composer-subtext-input {
+    color: var(--sl-text) !important;
+}
+
+.sl-composer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px 10px 12px;
+}
+
+.sl-composer-chip-btn {
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 10px !important;
+    border-radius: 18px !important;
+    background: var(--sl-btn-dark) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: rgba(231, 233, 234, 0.84) !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12.5px !important;
+    font-weight: 500;
     cursor: pointer;
     box-shadow: none !important;
 }
 
-/* Move Item Modal */
-.sl-move-modal {
+.theme-light .sl-composer-chip-btn {
+    color: var(--sl-text) !important;
+}
+
+.sl-composer-chip-btn.sl-icon-only {
+    width: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+}
+
+.sl-composer-chip-btn.sl-active {
+    background: var(--sl-surface-selected) !important;
+    color: var(--sl-text) !important;
+}
+
+.sl-composer-chip-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Vertically centered '+' submit button with tight 8px right padding */
+.sl-composer-submit-btn {
+    margin: 0 8px 0 6px !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: var(--sl-btn-dark) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: rgba(113, 118, 123, 0.65) !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sl-composer-submit-btn.sl-ready {
+    background: var(--sl-surface-selected) !important;
+    border-color: rgba(231, 233, 234, 0.45) !important;
+    color: var(--sl-text) !important;
+}
+
+.sl-composer-submit-btn svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* --------------------------------------------------------------------------
+   GitHub-Bordered Obsidian Modals (Move to List / New List / Rename List)
+   -------------------------------------------------------------------------- */
+
+.sl-move-modal,
+.sl-new-list-modal {
     padding: 4px;
+    color: var(--sl-text);
 }
 
 .sl-modal-header h3 {
     margin: 0 0 4px 0;
-    font-size: 18px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--sl-text);
 }
 
 .sl-modal-subtitle {
     font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 14px;
+    color: var(--sl-text-muted);
+    margin-bottom: 12px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -750,18 +1566,29 @@
 .sl-modal-input {
     width: 100%;
     padding: 9px 12px !important;
-    border-radius: 8px !important;
+    border-radius: 6px !important;
+    background: var(--sl-bg) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: var(--sl-text) !important;
     font-size: 14px !important;
     margin-bottom: 10px;
+    box-shadow: none !important;
+}
+
+.sl-modal-input:focus {
+    border-color: var(--sl-text-muted) !important;
 }
 
 .sl-modal-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    border: 1px solid var(--sl-divider-expanded);
+    border-radius: 6px;
+    overflow: hidden;
     max-height: 260px;
     overflow-y: auto;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    background: var(--sl-surface-elevated);
 }
 
 .sl-modal-list-item {
@@ -769,20 +1596,22 @@
     align-items: center;
     gap: 10px;
     padding: 11px 12px;
-    border-radius: 8px;
-    background: var(--background-secondary);
-    border: 1px solid var(--background-modifier-border);
+    border-top: 1px solid var(--sl-divider-expanded);
     cursor: pointer;
-    transition: background 0.12s ease;
+    transition: background-color 0.12s ease;
+}
+
+.sl-modal-list-item:first-child {
+    border-top: none;
 }
 
 .sl-modal-list-item:hover {
-    background: var(--background-modifier-hover);
+    background: var(--sl-surface-selected);
 }
 
 .sl-modal-list-icon {
-    color: var(--text-muted);
-    display: flex;
+    color: var(--sl-text-muted);
+    display: inline-flex;
 }
 
 .sl-modal-list-info {
@@ -791,27 +1620,33 @@
 }
 
 .sl-modal-list-name {
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 500;
+    color: var(--sl-text);
 }
 
 .sl-modal-list-path {
     font-size: 11.5px;
-    color: var(--text-muted);
+    color: var(--sl-text-muted);
+}
+
+.sl-modal-list-arrow {
+    color: var(--sl-text-muted);
+    display: inline-flex;
 }
 
 .sl-modal-empty {
     text-align: center;
     padding: 18px 12px;
     font-size: 13px;
-    color: var(--text-muted);
+    color: var(--sl-text-muted);
 }
 
 .sl-modal-create {
     display: flex;
     gap: 8px;
     padding-top: 10px;
-    border-top: 1px solid var(--background-modifier-border);
+    border-top: 1px solid var(--sl-border);
 }
 
 .sl-modal-create .sl-modal-input {
@@ -822,346 +1657,83 @@
 .sl-modal-create-btn {
     white-space: nowrap;
     padding: 0 14px !important;
-    border-radius: 8px !important;
-    background: #3A3A3A !important;
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
-}
-/* v2.3.0: Bigger pointed star & edit button active state */
-.sl-star-icon-wrap svg {
-    width: 22px !important;
-    height: 22px !important;
+    border-radius: 6px !important;
+    background: var(--sl-surface-selected) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: var(--sl-text) !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    cursor: pointer;
 }
 
-.sl-star-btn.sl-starred svg polygon,
-.sl-add-meta-btn.sl-active svg polygon {
-    fill: var(--sl-accent);
-}
-
-.sl-edit-btn.sl-active {
-    color: var(--sl-accent) !important;
-    background: var(--sl-accent-soft) !important;
-}
-/* v2.62.0: Hide floating + button completely when keyboard is open or editing an entry */
-.sl-view-root.sl-kb-open .sl-fab-btn,
-.sl-view-root.sl-input-focused .sl-fab-btn {
-    opacity: 0 !important;
-    pointer-events: none !important;
-    transform: scale(0.4) !important;
-}
-/* v2.62.0: Expand button look, Edit footer button, and 0.5s FAB cooldown */
-.sl-expand-pill-btn {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 8px !important;
+.sl-modal-create-btn:hover {
     background: var(--sl-surface-hover) !important;
-    border: 1px solid var(--sl-border) !important;
-    color: var(--sl-text-muted) !important;
-    display: flex !important;
+}
+
+/* --------------------------------------------------------------------------
+   Obsidian Settings Tab Visual Star/Complete Swap Toggle
+   -------------------------------------------------------------------------- */
+
+.sl-swap-visual-toggle {
+    display: inline-flex !important;
     align-items: center;
-    justify-content: center;
+    gap: 5px;
+    padding: 5px 7px !important;
+    border-radius: 6px !important;
+    background: var(--sl-bg) !important;
+    border: 1px solid var(--sl-divider-expanded) !important;
+    color: var(--sl-text) !important;
     cursor: pointer;
     box-shadow: none !important;
-    flex-shrink: 0;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.sl-expand-pill-btn:hover {
-    color: var(--sl-text) !important;
-}
-
-.sl-expand-pill-btn.sl-active {
-    color: var(--sl-accent) !important;
-    border-color: var(--sl-accent) !important;
-    background: var(--sl-accent-soft) !important;
-}
-
-.sl-expand-pill-btn svg {
-    width: 16px;
-    height: 16px;
-}
-
-.sl-detail-footer-edit {
-    justify-content: flex-end;
-}
-
-.sl-btn-edit {
-    color: var(--sl-accent) !important;
-}
-
-.sl-btn-edit-icon {
+.sl-swap-visual-slot {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--sl-surface-selected);
     display: inline-flex;
     align-items: center;
-}
-
-.sl-view-root.sl-fab-cooldown .sl-fab-btn {
-    opacity: 0 !important;
-    pointer-events: none !important;
-    transform: scale(0.4) !important;
-}
-/* v2.62.0: Compact action bar shown when an entry is selected without expanding notes */
-.sl-selected-bar {
-    border-top: 1px solid var(--sl-border);
-    padding: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background-color: rgba(0, 0, 0, 0.08);
-}
-
-.theme-light .sl-selected-bar {
-    background-color: #FAFAFA;
-}
-/* v2.62.0: Per-entry Hold button styling */
-.sl-btn-hold {
-    color: var(--sl-text-muted) !important;
-}
-
-.sl-btn-hold.sl-hold-active {
-    color: var(--sl-accent) !important;
-    border-color: var(--sl-accent) !important;
-    background: var(--sl-accent-soft) !important;
-}
-/* v2.62.0: Star action button (shown when selected) */
-.sl-btn-star {
-    color: var(--sl-text-muted) !important;
-}
-
-.sl-btn-star.sl-starred {
-    color: var(--sl-accent) !important;
-    border-color: var(--sl-accent) !important;
-    background: var(--sl-accent-soft) !important;
-}
-
-.sl-btn-star.sl-starred svg polygon {
-    fill: var(--sl-accent);
-}
-/* v2.62.0: Remove the gray scrollbar gutter/track on the right side */
-.sl-view-root {
-    overflow: hidden !important;
-}
-
-.sl-scroll-area {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.sl-scroll-area::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    background: transparent !important;
-}
-
-.sl-scroll-area::-webkit-scrollbar-track {
-    background: transparent !important;
-}
-/* v2.62.0: Red pen Edit button on right, + Notes button, and footer groups */
-.sl-edit-pill-btn {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 8px !important;
-    background: var(--sl-surface-hover) !important;
-    border: 1px solid var(--sl-border) !important;
-    color: var(--sl-text-muted) !important;
-    display: flex !important;
-    align-items: center;
     justify-content: center;
-    cursor: pointer;
-    box-shadow: none !important;
-    flex-shrink: 0;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    color: var(--sl-text);
 }
 
-.sl-edit-pill-btn:hover {
-    color: var(--sl-text) !important;
+.sl-swap-visual-slot svg {
+    width: 17px;
+    height: 17px;
 }
 
-.sl-edit-pill-btn svg {
-    width: 16px;
-    height: 16px;
-}
-
-.sl-btn-add-note {
-    color: var(--sl-text) !important;
-}
-
-.sl-detail-footer-group {
-    display: flex;
+.sl-swap-visual-mid {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-}
-/* v2.62.0: Sleek floating overlay scroll indicator (no gray track gutter) */
-.sl-scroll-indicator {
-    position: absolute;
-    right: 2px;
-    top: 40px;
-    width: 3px;
-    pointer-events: none;
-    z-index: 20;
-    opacity: 0;
-    transition: opacity 0.25s ease;
+    color: var(--sl-text-muted);
 }
 
-.sl-scroll-indicator.sl-visible {
-    opacity: 1;
+.sl-swap-visual-mid svg {
+    width: 14px;
+    height: 14px;
 }
 
-.sl-scroll-thumb {
-    width: 100%;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.32);
-    will-change: transform;
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+
+@keyframes sl-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
-.theme-light .sl-scroll-thumb {
-    background-color: rgba(0, 0, 0, 0.28);
-}
-/* v2.62.0: Left star button (empty when unstarred, filled monochrome star when starred) */
-.sl-star-pill-btn {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 8px !important;
-    color: var(--sl-accent) !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: none !important;
-    flex-shrink: 0;
-    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+@keyframes sl-fade-slide-down {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.sl-star-pill-btn.sl-unstarred {
-    background: var(--sl-surface-hover) !important;
-    border: 1px solid var(--sl-border) !important;
+@keyframes sl-roll-down {
+    from { opacity: 0; transform: scaleY(0.92); }
+    to { opacity: 1; transform: scaleY(1); }
 }
 
-.sl-star-pill-btn.sl-unstarred:hover {
-    border-color: var(--sl-text-muted) !important;
-}
-
-.sl-star-pill-btn.sl-starred {
-    background: transparent !important;
-    border: none !important;
-}
-
-.sl-star-pill-btn.sl-starred:hover {
-    opacity: 0.85;
-}
-
-.sl-star-pill-btn.sl-starred svg {
-    width: 22px !important;
-    height: 22px !important;
-}
-
-.sl-star-pill-btn.sl-starred svg polygon {
-    fill: var(--sl-accent);
-}
-/* v2.62.0: Hollow/filled circle pin toggle & desktop fixed width */
-.sl-circle-toggle-btn {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    background: transparent !important;
-    border: none !important;
-    color: var(--sl-text-muted) !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: none !important;
-    flex-shrink: 0;
-    transition: color 0.15s ease, opacity 0.15s ease;
-}
-
-.sl-circle-toggle-btn svg {
-    width: 22px !important;
-    height: 22px !important;
-}
-
-.sl-circle-toggle-btn.sl-starred {
-    color: var(--sl-accent) !important;
-}
-
-.sl-circle-toggle-btn:hover {
-    color: var(--sl-text) !important;
-}
-
-.sl-circle-btn-wrap svg {
-    width: 22px !important;
-    height: 22px !important;
-}
-
-/* Desktop fixed-width centered layout */
-body:not(.is-mobile) .sl-item-list {
-    max-width: 952px;
-    margin: 0 auto;
-    width: 100%;
-}
-
-body:not(.is-mobile) .sl-add-input-row {
-    max-width: 952px;
-    margin: 0 auto;
-    width: 100%;
-}
-/* v2.62.0: Floating lock button in bottom-right corner of notes field */
-.sl-note-wrap {
-    position: relative;
-}
-
-.sl-note-wrap .sl-note-textarea {
-    padding-right: 48px !important;
-}
-
-.sl-note-lock-btn {
-    position: absolute !important;
-    right: 12px;
-    bottom: 12px;
-    z-index: 4;
-    width: 30px !important;
-    height: 30px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    background: var(--sl-surface-hover) !important;
-    border: 1px solid var(--sl-border) !important;
-    color: var(--sl-text-muted) !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: none !important;
-    opacity: 0;
-    pointer-events: none;
-    transform: scale(0.85);
-    transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.sl-note-lock-btn.sl-visible {
-    opacity: 1;
-    pointer-events: auto;
-    transform: scale(1);
-}
-
-.sl-note-lock-btn:hover {
-    color: var(--sl-text) !important;
-    border-color: var(--sl-text-muted) !important;
-}
-
-.sl-note-lock-btn svg {
-    width: 15px;
-    height: 15px;
-}
-/* v2.62.0: Extra bottom spacing for lock button when notes box is taller than minimal */
-.sl-note-wrap.sl-note-tall .sl-note-lock-btn {
-    bottom: 18px;
-}
-/* v2.62.0: Anchor floating + button to the desktop card column width (952px) */
-body:not(.is-mobile) .sl-fab-btn {
-    right: max(26px, calc((100% - 952px) / 2 + 20px));
+@keyframes sl-slide-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
 }
