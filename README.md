@@ -42,6 +42,6 @@ exported-at: "2026-12-29T20:20:00Z"
 Legacy plain-line `swipe-list: true` notes remain fully supported.
 
 ## Installation
-1. Copy `manifest.json`, `main.js`, and `styles.css` into `<vault>/.obsidian/plugins/obsidian-taskswiper-plugin/`.
+1. Copy `manifest.json`, `main.js`, and `styles.css` into `<vault>/.obsidian/plugins/taskswiper-plugin/`.
 2. Reload Obsidian and enable **Task Swiper** in **Settings → Community Plugins**.
 3. Drop your Task Swiper Android Markdown exports into your vault (or toggle any note via **Switch to Task Swiper** / command `Toggle Task Swiper Mode`).
