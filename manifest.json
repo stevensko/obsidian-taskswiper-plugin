@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-swipe-list",
+  "name": "Swipe List",
+  "version": "2.62.0",
+  "minAppVersion": "1.4.0",
+  "description": "Turn any Markdown note into a clean monochrome swipable list via the three-dot menu. Features hollow/filled circle pin toggles, 2-line truncation, tap-to-select with auto-expanding notes, 3-line compose Edit button, full-width swipe-left to delete and swipe-right to move (touch & mouse), hold-to-reorder, desktop fixed-width layout, and a keyboard-delayed floating + button.",
+  "author": "Custom Plugin",
+  "isDesktopOnly": false
+}
