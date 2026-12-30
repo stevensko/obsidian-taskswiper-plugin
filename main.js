@@ -74,15 +74,15 @@ const STAR_OUTLINE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentCo
 
 const STAR_FILLED_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="miter" aria-hidden="true"><polygon points="12,2.4 14.7,8.7 21.5,9.3 16.3,13.8 17.9,20.5 12,16.9 6.1,20.5 7.7,13.8 2.5,9.3 9.3,8.7"/></svg>`;
 
-const SUBTASKS_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="5.8" height="5.8" rx="1.8"/><line x1="13.5" y1="7.4" x2="20.2" y2="7.4"/><rect x="4.5" y="13.7" width="5.8" height="5.8" rx="1.8"/><line x1="13.5" y1="16.6" x2="20.2" y2="16.6"/></svg>`;
+const SUBTASKS_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.0" width="4.4" height="4.4" rx="1.35"/><line x1="10.6" y1="5.2" x2="21.0" y2="5.2"/><rect x="4.3" y="9.8" width="4.4" height="4.4" rx="1.35"/><line x1="11.7" y1="12.0" x2="21.0" y2="12.0"/><rect x="5.4" y="16.6" width="4.4" height="4.4" rx="1.35"/><line x1="12.8" y1="18.8" x2="21.0" y2="18.8"/></svg>`;
 
 const SCHEDULE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="3.5" y1="10" x2="20.5" y2="10"/></svg>`;
 
 const EXPIRATION_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>`;
 
-const EXPAND_L2_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10.2V3.6M8.3 7.2L12 3.6L15.7 7.2"/><path d="M12 13.8V20.4M8.3 16.8L12 20.4L15.7 16.8"/></svg>`;
+const EXPAND_L2_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2V2.4M9.6 4.8L12 2.4L14.4 4.8"/><path d="M12 15.8V21.6M9.6 19.2L12 21.6L14.4 19.2"/><path d="M8.2 12H2.4M4.8 9.6L2.4 12L4.8 14.4"/><path d="M15.8 12H21.6M19.2 9.6L21.6 12L19.2 14.4"/></svg>`;
 
-const COLLAPSE_L2_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6V10.2M8.3 6.6L12 10.2L15.7 6.6"/><path d="M12 20.4V13.8M8.3 17.4L12 13.8L15.7 17.4"/></svg>`;
+const COLLAPSE_L2_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.4V8.2M9.6 5.8L12 8.2L14.4 5.8"/><path d="M12 21.6V15.8M9.6 18.2L12 15.8L14.4 18.2"/><path d="M2.4 12H8.2M5.8 9.6L8.2 12L5.8 14.4"/><path d="M21.6 12H15.8M18.2 9.6L15.8 12L18.2 14.4"/></svg>`;
 
 const THREE_VERT_SQUARES_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.2" y="4.2" width="3.6" height="3.6" rx="0.6"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx="0.6"/><rect x="10.2" y="16.2" width="3.6" height="3.6" rx="0.6"/></svg>`;
 
@@ -3446,7 +3446,7 @@ class TaskSwiperSettingTab extends PluginSettingTab {
                     });
             });
 
-        // Visual Star & Complete button-order swap toggle matching Task Swiper Android
+        // Single button that switches directly between Star and Complete icons
         const reversed = Boolean(this.plugin.settings.swapCompleteAndStar);
         const swapSetting = new Setting(containerEl)
             .setName("Reverse star & complete")
@@ -3456,14 +3456,13 @@ class TaskSwiperSettingTab extends PluginSettingTab {
 
         const visualToggleBtn = swapSetting.controlEl.createEl("button", {
             cls: "sl-swap-visual-toggle",
-            attr: { "aria-label": "Toggle reverse star and complete" }
+            attr: {
+                "aria-label": reversed
+                    ? "Complete (click to switch to Star)"
+                    : "Star (click to switch to Complete)"
+            }
         });
-        const leftSlot = visualToggleBtn.createSpan({ cls: "sl-swap-visual-slot" });
-        setSvg(leftSlot, reversed ? CHECK_CIRCLE_OUTLINE_SVG : STAR_OUTLINE_SVG);
-        const mid = visualToggleBtn.createSpan({ cls: "sl-swap-visual-mid" });
-        setSvg(mid, SWAP_HORIZ_SVG);
-        const rightSlot = visualToggleBtn.createSpan({ cls: "sl-swap-visual-slot" });
-        setSvg(rightSlot, reversed ? STAR_OUTLINE_SVG : CHECK_CIRCLE_OUTLINE_SVG);
+        setSvg(visualToggleBtn, reversed ? CHECK_CIRCLE_OUTLINE_SVG : STAR_OUTLINE_SVG);
 
         visualToggleBtn.addEventListener("click", async () => {
             this.plugin.settings.swapCompleteAndStar = !this.plugin.settings.swapCompleteAndStar;
